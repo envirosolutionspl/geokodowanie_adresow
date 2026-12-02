@@ -29,9 +29,8 @@ QT_VER = {
     6: "6."
 }
 
-HOME_LINK = (
-    "https://envirosolutions.pl/wtyczki-qgis/geokodowanie-adresow-uug-gugik/"
-)
+HOME_LINK = "https://envirosolutions.pl/"
+PLUGIN_PAGE = "wtyczki-qgis/geokodowanie-adresow-uug-gugik/"
 
 FOOTER_LINK_COLORS = {'light': '#556b55', 'dark': '#a9cfac'}
 

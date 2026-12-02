@@ -31,7 +31,8 @@ from qgis.PyQt import QtWidgets
 from qgis.PyQt.QtCore import QDir, QEvent, QUrl, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices, QIcon, QPixmap
 
-from .constants import FOOTER_LINK_COLORS, FOOTER_LOGOS, THEME_ICONS, HOME_LINK
+from .constants import (FOOTER_LINK_COLORS, FOOTER_LOGOS, THEME_ICONS,
+                        HOME_LINK, PLUGIN_PAGE)
 from .utils import ThemeUtils, NotifyTools
 
 PLUGIN_DIR = os.path.dirname(__file__)
@@ -172,7 +173,7 @@ class GeokodowanieAdresowDialog(QtWidgets.QDialog, FORM_CLASS):
         self.btnGeokoduj.setEnabled(state == "ok")
 
     def _openHelp(self):
-        url = self._readHomepage() or HOME_LINK
+        url = self._readHomepage() or HOME_LINK + PLUGIN_PAGE
         QDesktopServices.openUrl(QUrl(url))
 
     def reject(self):
