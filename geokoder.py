@@ -3,8 +3,6 @@ from qgis.PyQt.QtCore import QUrl, QUrlQuery, QEventLoop, pyqtSignal
 from qgis.PyQt.QtNetwork import QNetworkRequest, QNetworkReply
 from qgis.PyQt.QtWidgets import QDialog
 from qgis.core import (
-    Qgis,
-    QgsProject,
     QgsGeometry,
     QgsFeature,
     QgsTask,
@@ -16,10 +14,21 @@ from .constants import GUGIK, PARAMS
 if not hasattr(QDialog, 'exec'):
     QDialog.exec = QDialog.exec_
 
+
 class Geokodowanie(QgsTask):
     finishedProcessing = pyqtSignal(list, list, list, list, bool)
 
-    def __init__(self, parent, rekordy, miejscowosci, ulicy, numery, kody, delimeter, iface):
+    def __init__(
+        self,
+        parent,
+        rekordy,
+        miejscowosci,
+        ulicy,
+        numery,
+        kody,
+        delimeter,
+        iface
+    ):
         super().__init__("Geokodowanie", QgsTask.Flag.CanCancel)
         self.iface = iface
         self.parent = parent
@@ -39,19 +48,19 @@ class Geokodowanie(QgsTask):
         self.bledne = []
         self.service = GUGIK
 
-
     def run(self):
         """
         Funkcja przetwarza rekordy, wykonując geokodowanie dla każdej pozycji,
         tworzy unikalne obiekty geometrii i dzieli je na punkty oraz linie.
-        
+
         Zwraca:
-            bool: True, jeśli przetwarzanie zakończyło się sukcesem, 
+            bool: True, jeśli przetwarzanie zakończyło się sukcesem,
             False w przypadku anulowania.
         """
 
         total = len(self.rekordy)
-        unique_geometries = set()  # Zbiór do przechowywania unikalnych geometrii jako WKT string
+        # Zbiór do przechowywania unikalnych geometrii jako WKT string
+        unique_geometries = set()
 
         self.notify_tools.pushLogInfo("Rozpoczęto proces geokodowania.")
 
@@ -71,10 +80,14 @@ class Geokodowanie(QgsTask):
                 wkt = self.geocode(*params)
                 if wkt:
                     break
-                
+
             # Jeżeli nie zwraca wyniku dodaje błąd
             if not wkt:
-                self.bledne.append(f"{self.miejscowosci[i]}{self.delimeter}{self.ulicy[i]}{self.delimeter}{self.numery[i]}{self.delimeter}{self.kody[i]}\n")
+                self.bledne.append(
+                    f"{self.miejscowosci[i]}{self.delimeter}{self.ulicy[i]}"
+                    f"{self.delimeter}{self.numery[i]}"
+                    f"{self.delimeter}{self.kody[i]}\n"
+                )
                 msg = (
                     "Nie udało się geokodowanie adresu"
                     f"{self.miejscowosci[i]} {self.ulicy[i]} "
@@ -86,6 +99,9 @@ class Geokodowanie(QgsTask):
                 # Jeśli wynik geokodowania jest listą geometrii,
                 # przetwórz każdą geometrię osobno
                 geometries = wkt if isinstance(wkt, list) else [wkt]
+                point_geom = QgsWkbTypes.GeometryType.PointGeometry
+                line_geom = QgsWkbTypes.GeometryType.LineGeometry
+                polygon_geom = QgsWkbTypes.GeometryType.PolygonGeometry
                 for geom_wkt in geometries:
                     if geom_wkt not in unique_geometries:
                         geom = QgsGeometry().fromWkt(geom_wkt)
@@ -93,11 +109,11 @@ class Geokodowanie(QgsTask):
                         feat.setGeometry(geom)
                         feat.setAttributes(wartosci)
                         geometry_type = feat.geometry().type()
-                        if geometry_type == QgsWkbTypes.GeometryType.PointGeometry:
+                        if geometry_type == point_geom:
                             self.featuresPoint.append(feat)
-                        elif geometry_type == QgsWkbTypes.GeometryType.LineGeometry:
+                        elif geometry_type == line_geom:
                             self.featuresLine.append(feat)
-                        elif geometry_type == QgsWkbTypes.GeometryType.PolygonGeometry:
+                        elif geometry_type == polygon_geom:
                             self.featuresPoly.append(feat)
                         unique_geometries.add(geom_wkt)
 
@@ -109,37 +125,37 @@ class Geokodowanie(QgsTask):
                 self.notify_tools.pushLogWarning(msg)
                 self.notify_tools.pushWarning(msg)
                 return False
-            
+
         self.finishedProcessing.emit(
-            self.featuresPoint, 
-            self.featuresLine, 
-            self.featuresPoly, 
-            self.bledne, 
+            self.featuresPoint,
+            self.featuresLine,
+            self.featuresPoly,
+            self.bledne,
             False
         )
         return True
 
-
     def geocode(self, miasto, ulica, numer, kod):
         """
-        Funkcja wykonuje geokodowanie adresu korzystając z usługi GUGiK. 
+        Funkcja wykonuje geokodowanie adresu korzystając z usługi GUGiK.
         Przyjmuje parametry miasta, ulicy, numeru oraz kodu pocztowego.
-        
+
         Returns:
-            str: Geometria w formacie WKT (Well-Known Text) lub lista 
+            str: Geometria w formacie WKT (Well-Known Text) lub lista
             geometrii WKT, jeśli znaleziono więcej niż jeden wynik.
         """
 
         params = PARAMS.copy()
-        if (ulica and ulica.strip() == miasto.strip()) or (not ulica and numer):
+        if ((ulica and ulica.strip() == miasto.strip())
+                or (not ulica and numer)):
             params["address"] = f"{kod} {miasto}, {numer}"
-        elif not ulica or ulica == "": 
+        elif not ulica or ulica == "":
             params["address"] = f"{miasto}"
         elif not numer or numer == "":
             params["address"] = f"{miasto}, {ulica}"
         else:
             params["address"] = f"{kod} {miasto}, {ulica} {numer}"
-        
+
         # Konfiguracja zapytania QNetworkAccessManager
         url = QUrl(self.service)
         query = QUrlQuery()
@@ -171,7 +187,7 @@ class Geokodowanie(QgsTask):
 
             response_bytes = reply.readAll().data()
             response_json = json.loads(response_bytes.decode('utf-8'))
-            
+
             if "results" not in response_json or not response_json["results"]:
                 return None
 
@@ -212,20 +228,20 @@ class Geokodowanie(QgsTask):
             self.notify_tools.pushWarning(msg)
             self.notify_tools.pushLogWarning(msg)
             self.finishedProcessing.emit(
-                self.featuresPoint, 
-                self.featuresLine, 
-                self.featuresPoly, 
-                self.bledne, 
+                self.featuresPoint,
+                self.featuresLine,
+                self.featuresPoly,
+                self.bledne,
                 False
             )
 
     def cancel(self):
         self.stop = True
         self.finishedProcessing.emit(
-            self.featuresPoint, 
-            self.featuresLine, 
-            self.featuresPoly, 
-            self.bledne, 
+            self.featuresPoint,
+            self.featuresLine,
+            self.featuresPoly,
+            self.bledne,
             self.stop
         )
         super().cancel()

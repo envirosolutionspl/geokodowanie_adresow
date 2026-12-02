@@ -31,7 +31,7 @@ from qgis.PyQt.QtWidgets import (
     QAction, QToolBar, QScrollArea, QFrame
 )
 from qgis.core import (
-    Qgis, QgsApplication, QgsVectorLayer, QgsProject, 
+    Qgis, QgsApplication, QgsVectorLayer, QgsProject,
     QgsNetworkAccessManager, QgsSettings, QgsTask
 )
 from qgis.gui import QgsDockWidget
@@ -40,7 +40,6 @@ from . import encoding
 from os import path
 import re
 import os
-from .resources import *  # noqa: F403
 from .geokodowanie_adresow_dialog import GeokodowanieAdresowDialog
 from .qgis_feed import EnviroFeedManager
 from .qgis_feed_dialog import QgisFeedDialog
@@ -52,10 +51,11 @@ from .utils import NetworkTools, NotifyTools
 
 NetworkTools.patchQtCompatibility()
 
+
 class GeokodowanieAdresow:
 
     def __init__(self, iface, is_tested=False):
-        self.settings = QgsSettings() 
+        self.settings = QgsSettings()
         self.iface = iface
         self.network_manager = QgsNetworkAccessManager.instance()
         self.notify_tools = NotifyTools(self.iface)
@@ -63,12 +63,15 @@ class GeokodowanieAdresow:
         self.plugin_dir = path.dirname(__file__)
 
         self.feed_manager = None
-        if not is_tested: 
+        if not is_tested:
             if Qgis.QGIS_VERSION_INT >= 31000:
-                self.feed_manager = EnviroFeedManager(iface, PLUGIN_NAME, QgisFeedDialog)
+                self.feed_manager = EnviroFeedManager(
+                    iface,
+                    PLUGIN_NAME,
+                    QgisFeedDialog
+                )
                 self.feed_manager.start()
 
-        
             locale = QSettings().value('locale/userLocale')[0:2]
             locale_path = path.join(
                 self.plugin_dir,
@@ -79,11 +82,14 @@ class GeokodowanieAdresow:
                 self.translator = QTranslator()
                 self.translator.load(locale_path)
                 QCoreApplication.installTranslator(self.translator)
-            
+
             # Declare instance attributes
             self.actions = []
             self.menu = self.tr(u'&EnviroSolutions')
-            self.toolbar = self.iface.mainWindow().findChild(QToolBar, 'EnviroSolutions')
+            self.toolbar = self.iface.mainWindow().findChild(
+                QToolBar,
+                'EnviroSolutions'
+            )
 
             if not self.toolbar:
                 self.toolbar = self.iface.addToolBar(u'EnviroSolutions')
@@ -96,7 +102,7 @@ class GeokodowanieAdresow:
         self.project = QgsProject.instance()
 
     def tr(self, message):
-        """Pobierz tłumaczenie dla ciągu znaków za pomocą interfejsu 
+        """Pobierz tłumaczenie dla ciągu znaków za pomocą interfejsu
         tłumaczenia Qt.
 
         Implementujemy to samodzielnie, ponieważ nie dziedziczymyQObject.
@@ -123,19 +129,19 @@ class GeokodowanieAdresow:
     ):
         """Dodaj ikonę narzędzi do paska narzędzi.
 
-        :param icon_path: Ścieżka do ikony dla tej akcji. Może być ścieżką 
+        :param icon_path: Ścieżka do ikony dla tej akcji. Może być ścieżką
         zasobu (np. ':/plugins/foo/bar.png') lub normalną ścieżką systemową.
         :type icon_path: str
 
-        :param text: Tekst, który powinien być wyświetlany w elementach menu 
+        :param text: Tekst, który powinien być wyświetlany w elementach menu
         dla tej akcji.
         :type text: str
 
-        :param callback: Funkcja, która ma być wywołana, gdy akcja jest 
+        :param callback: Funkcja, która ma być wywołana, gdy akcja jest
         wywołana.
         :type callback: function
 
-        :param enabled_flag: Flaga wskazująca, czy akcja powinna być domyślnie 
+        :param enabled_flag: Flaga wskazująca, czy akcja powinna być domyślnie
         włączona. Domyślnie ustawione na True.
         :type enabled_flag: bool
 
@@ -155,7 +161,7 @@ class GeokodowanieAdresow:
             na None.
         :type parent: QWidget
 
-        :param whats_this: Opis opcjonalny, który jest wyświetlany w status 
+        :param whats_this: Opis opcjonalny, który jest wyświetlany w status
         barze gdy wskaźnik myszy przechodzi przez akcję.
 
         :returns: Akcja, która została utworzona. Uwaga, że akcja jest również
@@ -180,7 +186,7 @@ class GeokodowanieAdresow:
 
         self.actions.append(action)
         return action
-   
+
     def initGui(self):
         self.dlg = GeokodowanieAdresowDialog()
         """
@@ -196,7 +202,9 @@ class GeokodowanieAdresow:
             parent=self.iface.mainWindow())
         self.first_start = True
         self.setupDock()
-        self.notify_tools.pushLogInfo(f"Wtyczka {PLUGIN_NAME} została zainicjalizowana poprawnie")
+        self.notify_tools.pushLogInfo(
+            f"Wtyczka {PLUGIN_NAME} została zainicjalizowana poprawnie"
+        )
 
     def unload(self):
         """Usuwa elementy menu i ikony paska narzędzi z interfejsu QGIS."""
@@ -219,9 +227,11 @@ class GeokodowanieAdresow:
                 ):
                     self.task.cancel()
             except RuntimeError as e:
-                self.notify_tools.pushLogInfo(f"Zadanie geokodowania zostało już zakończone: ({e}).")
+                self.notify_tools.pushLogInfo(
+                    f"Zadanie geokodowania zostało już zakończone: ({e})."
+                )
             self.task = None
-        
+
         if self.dock is not None:
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
@@ -229,7 +239,7 @@ class GeokodowanieAdresow:
 
     def run(self):
         """
-        Metoda run, która jest wywoływana, gdy użytkownik kliknie 
+        Metoda run, która jest wywoływana, gdy użytkownik kliknie
         na ikonę w pasku narzędzi.
         """
         if self.dock is not None and self.dock.isVisible():
@@ -258,14 +268,22 @@ class GeokodowanieAdresow:
                     'images',
                     'icon_uug.svg'
                 ))
-            ) 
+            )
             self.dlg.setWindowTitle(" ")
-            self.dlg.lbl_pluginVersion.setText('%s %s' % (DESCRIPTION_LABEL, PLUGIN_VERSION))
-        
+            self.dlg.lbl_pluginVersion.setText(
+                '%s %s' % (
+                    DESCRIPTION_LABEL,
+                    PLUGIN_VERSION
+                )
+            )
+
         connection = self.checkInternetConnection()
         if not connection:
-            msg = "Brak połączenia z internetem lub usługa GUGiK jest niedostępna."
-            self.notify_tools.pushWarning(msg) 
+            msg = (
+                "Brak połączenia z internetem lub "
+                "usługa GUGiK jest niedostępna."
+            )
+            self.notify_tools.pushWarning(msg)
             self.notify_tools.pushLogWarning(msg)
             return
 
@@ -282,12 +300,18 @@ class GeokodowanieAdresow:
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)
         self.scroll.setWidget(self.dlg)
 
-        self.dock = QgsDockWidget(self.tr(PLUGIN_NAME), self.iface.mainWindow())
-        self.dock.setObjectName('GeokodowanieAdresowDock')   
-        self.dock.setTitleBarWidget(self.dlg.takeHeader()) 
+        self.dock = QgsDockWidget(
+            self.tr(PLUGIN_NAME),
+            self.iface.mainWindow()
+        )
+        self.dock.setObjectName('GeokodowanieAdresowDock')
+        self.dock.setTitleBarWidget(self.dlg.takeHeader())
         self.dock.setWidget(self.scroll)
 
-        self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
+        self.iface.addDockWidget(
+            Qt.DockWidgetArea.RightDockWidgetArea,
+            self.dock
+        )
         self.dock.topLevelChanged.connect(self.onDockFloatingChanged)
         self.dock.hide()
 
@@ -312,14 +336,33 @@ class GeokodowanieAdresow:
         width = min(form.width() + scrollbar, screen.width() // 2)
 
         area = main_window.dockWidgetArea(self.dock)
-        if area in (Qt.DockWidgetArea.TopDockWidgetArea, Qt.DockWidgetArea.BottomDockWidgetArea):
+        if area in (
+            Qt.DockWidgetArea.TopDockWidgetArea,
+            Qt.DockWidgetArea.BottomDockWidgetArea
+        ):
             height = min(form.height() + header, screen.height() // 2)
-            main_window.resizeDocks([self.dock], [height], Qt.Orientation.Vertical)
-            main_window.resizeDocks([self.dock], [width], Qt.Orientation.Horizontal)
+            main_window.resizeDocks(
+                [self.dock],
+                [height],
+                Qt.Orientation.Vertical
+            )
+            main_window.resizeDocks(
+                [self.dock],
+                [width],
+                Qt.Orientation.Horizontal
+            )
         else:
             height = min(form.height() + header, int(screen.height() * 0.8))
-            main_window.resizeDocks([self.dock], [width], Qt.Orientation.Horizontal)
-            main_window.resizeDocks([self.dock], [height], Qt.Orientation.Vertical)
+            main_window.resizeDocks(
+                [self.dock],
+                [width],
+                Qt.Orientation.Horizontal
+            )
+            main_window.resizeDocks(
+                [self.dock],
+                [height],
+                Qt.Orientation.Vertical
+            )
 
     def onDockFloatingChanged(self, floating):
         QTimer.singleShot(0, self.applyDockMode)
@@ -349,10 +392,10 @@ class GeokodowanieAdresow:
         Po wybraniu pliku aktualizuje interfejs użytkownika.
         """
         self.inputPlik = self.dlg.qfwInputFile.filePath()
-        
+
         # Sprawdza, czy użytkownik wybrał plik
         if self.inputPlik != '':
-            self.isInputFile = True 
+            self.isInputFile = True
             if self.isInputFile and self.isOutputFile:
                 self.dlg.btnGeokoduj.setEnabled(True)
             self.readHeader()
@@ -363,7 +406,7 @@ class GeokodowanieAdresow:
         Po wybraniu miejsca zapisu aktualizuje interfejs użytkownika.
         """
         self.outputPlik = self.dlg.qfwOutputFile.filePath()
-        
+
         # Sprawdza, czy użytkownik wybrał miejsce zapisu pliku
         if self.outputPlik != '':
             self.isOutputFile = True
@@ -374,13 +417,13 @@ class GeokodowanieAdresow:
         """
         Czyści ComboBoxy w interfejsie użytkownika.
 
-        Sprawdza, czy plik wejściowy został wybrany. 
+        Sprawdza, czy plik wejściowy został wybrany.
         Jeśli tak, otwiera plik i odczytuje pierwszą linię (nagłówek).
-        Jeśli wystąpi błąd UnicodeDecodeError podczas odczytu pliku, 
+        Jeśli wystąpi błąd UnicodeDecodeError podczas odczytu pliku,
         wyświetla komunikat ostrzegawczy i przerywa działanie funkcji.
-        W przeciwnym razie odczytuje elementy nagłówka, rozdzielając 
+        W przeciwnym razie odczytuje elementy nagłówka, rozdzielając
         je na listę elementów za pomocą określonego separatora (delimeter).
-        Następnie dodaje elementy nagłówka do odpowiednich ComboBoxów 
+        Następnie dodaje elementy nagłówka do odpowiednich ComboBoxów
         w interfejsie użytkownika.
         """
         self.dlg.cbxMiejscowosc.clear()
@@ -389,13 +432,18 @@ class GeokodowanieAdresow:
         self.dlg.cbxKod.clear()
 
         if self.isInputFile:
-            with open(self.inputPlik, 'r', encoding=self.dlg.cbxEncoding.currentText()) as plik:
+            with open(
+                self.inputPlik,
+                'r',
+                encoding=self.dlg.cbxEncoding.currentText()
+            ) as plik:
                 try:
                     naglowki = plik.readline()
                 except UnicodeDecodeError:
                     msg = (
                         "Błąd kodowania: Nie udało się zastosować wybranego"
-                        " kodowania do pliku z adresami. Spróbuj innego kodowania."
+                        " kodowania do pliku z adresami. "
+                        "sSpróbuj innego kodowania."
                     )
                     self.notify_tools.pushWarning(msg)
                     self.notify_tools.pushLogWarning(msg)
@@ -412,13 +460,13 @@ class GeokodowanieAdresow:
                 self.notify_tools.pushLogInfo(
                     f"Czytanie nagłówków: {elementyNaglowkow}"
                 )
-                
+
     def csvCheck(
-            self, 
-            rekordy, 
-            idMiejscowosc, 
-            idUlica, 
-            idNumer, 
+            self,
+            rekordy,
+            idMiejscowosc,
+            idUlica,
+            idNumer,
             idKod
     ):
         """Sprawdzenie poprawności CSV"""
@@ -444,8 +492,8 @@ class GeokodowanieAdresow:
         return True
 
     def createEmptyLayer(
-            self, 
-            headings, 
+            self,
+            headings,
             hasHeadings=True
     ):
         """
@@ -456,7 +504,7 @@ class GeokodowanieAdresow:
         Zwraca obiekt warstwy wektorowej.
 
         :param headings: Lista nagłówków lub indeksów pól.
-        :param hasHeadings: Określa, czy nagłówki są dostępne 
+        :param hasHeadings: Określa, czy nagłówki są dostępne
         (domyślnie True).
         :return: Obiekt warstwy wektorowej.
         """
@@ -469,21 +517,20 @@ class GeokodowanieAdresow:
                 fields += "&field=pole%i:string(0,-1)" % (i + 1)
 
         warstwaPoint = QgsVectorLayer(
-            f"Point?crs=EPSG:{EPSG}" + fields, 
+            f"Point?crs=EPSG:{EPSG}" + fields,
             "zgeokodowane lokalizacje", "memory")
         warstwaLine = QgsVectorLayer(
-            f"LineString?crs=EPSG:{EPSG}" + fields, 
+            f"LineString?crs=EPSG:{EPSG}" + fields,
             "zgeokodowane ulice", "memory")
         warstwaPoly = QgsVectorLayer(
-            f"Polygon?crs=EPSG:{EPSG}" + fields, 
+            f"Polygon?crs=EPSG:{EPSG}" + fields,
             "zgeokodowane place", "memory")
 
         return warstwaPoint, warstwaLine, warstwaPoly
 
-
     def parseCsv(self):
         """
-        Parsuje plik CSV, przetwarza jego zawartość i inicjuje proces 
+        Parsuje plik CSV, przetwarza jego zawartość i inicjuje proces
         geokodowania.
 
         Sprawdza, czy wybrane atrybuty są poprawnie wybrane, czy plik CSV
@@ -520,7 +567,7 @@ class GeokodowanieAdresow:
         # Sprawdza, czy wybrano miejscowość, jeśli nie, informuje użytkownika
         elif not idMiejscowosc:
             msg = "Nie wybrano miejscowości."
-            self.notify_tools.pushMessage(msg) 
+            self.notify_tools.pushMessage(msg)
         else:
             miejscowosci = []
             ulicy = []
@@ -531,7 +578,7 @@ class GeokodowanieAdresow:
                 self.inputPlik, 'r',
                 encoding=self.dlg.cbxEncoding.currentText()
                     ) as plik:
-                
+
                 try:
                     zawartosc = plik.readlines()
                 except UnicodeDecodeError:
@@ -544,7 +591,7 @@ class GeokodowanieAdresow:
                     self.rekordy = zawartosc[1:]
                     self.warstwaPoint, self.warstwaLine, self.warstwaPoly = \
                         self.createEmptyLayer(
-                            headings=naglowki, 
+                            headings=naglowki,
                             hasHeadings=True
                         )
                 else:
@@ -552,22 +599,28 @@ class GeokodowanieAdresow:
                     self.rekordy[0] = self.rekordy[0][1:]
                     self.warstwaPoint, self.warstwaLine, self.warstwaPoly = \
                         self.createEmptyLayer(
-                            headings=naglowki, 
+                            headings=naglowki,
                             hasHeadings=False
                         )
 
                 # sprawdzenie czy plik CSV jest poprawny
-                if not self.csvCheck(self.rekordy, idMiejscowosc, idUlica, idNumer, idKod):
+                if not self.csvCheck(
+                    self.rekordy,
+                    idMiejscowosc,
+                    idUlica,
+                    idNumer,
+                    idKod
+                ):
                     msg = "Plik CSV jest niepoprawny"
                     self.notify_tools.pushLogWarning(msg)
                     self.notify_tools.pushWarning(msg)
                     return False
-                
+
                 for rekord in self.rekordy:
                     try:
                         wartosci = rekord.strip().split(self.delimeter)
                         miejscowosci.append(
-                            wartosci[idMiejscowosc - 1] 
+                            wartosci[idMiejscowosc - 1]
                             if idMiejscowosc else ""
                         )
                         ulicy.append(
@@ -592,10 +645,10 @@ class GeokodowanieAdresow:
                 # Tworzy obiekt geokodowania do menedżera zadań.
                 self.task = Geokodowanie(
                     parent=self,
-                    rekordy=self.rekordy, 
+                    rekordy=self.rekordy,
                     miejscowosci=miejscowosci,
-                    ulicy=ulicy, 
-                    numery=numery, 
+                    ulicy=ulicy,
+                    numery=numery,
                     kody=kody,
                     delimeter=self.delimeter,
                     iface=self.iface,
@@ -603,7 +656,6 @@ class GeokodowanieAdresow:
                 self.task.finishedProcessing.connect(self.geokodowanieSukces)
                 self.taskManager.addTask(self.task)
                 self.dlg.btnGeokoduj.setEnabled(False)
-    
 
     def korektaFormatu(self, numer):
         """
@@ -617,7 +669,6 @@ class GeokodowanieAdresow:
             numer = numer.replace('"', '')
         return numer
 
-      
     def dealWithAbbreviations(self, text):
         """
         Przetwarza skróty na pełne nazwy.
@@ -634,9 +685,8 @@ class GeokodowanieAdresow:
         text = self.pattern.sub(lambda m: rep[re.escape(m.group(0))], text)
         if "„" in text or "”" in text:
             text = text.replace("„", '"').replace("”", '"')
-        return text    
+        return text
 
-      
     def ledSymbolChanged(self):
         """
         Obsługuje zmianę symbolu separacji.
@@ -654,27 +704,34 @@ class GeokodowanieAdresow:
         """
         Zapisuje błędne adresy do pliku tekstowego.
         """
-        with open(self.outputPlik, 'w') as plik: 
+        with open(self.outputPlik, 'w') as plik:
             plik.writelines(listaWierszy)
 
     def geokodowanieSukces(
-                self, 
-                featuresPoint, 
-                featuresLine, 
-                featuresPoly, 
-                bledne, 
+                self,
+                featuresPoint,
+                featuresLine,
+                featuresPoly,
+                bledne,
                 stop
     ):
         """
-        Funkcja przetwarza wyniki geokodowania, dodając je do odpowiednich warstw
-        w QGIS, aktualizując te warstwy oraz wyświetlając odpowiednie komunikaty.
+        Funkcja przetwarza wyniki geokodowania, dodając
+        je do odpowiednich warstw w QGIS, aktualizując
+        te warstwy oraz wyświetlając odpowiednie komunikaty.
 
         Parametry:
-            featuresPoint (list): Lista obiektów geometrii punktowej.
-            featuresLine (list): Lista obiektów geometrii liniowej.
-            featuresPoly (list): Lista obiektów geometrii poligonowej.
-            bledne (list): Lista błędnych adresów, które nie zostały zgeokodowane.
-            stop (bool): Flaga wskazująca, czy proces geokodowania został zatrzymany.
+            featuresPoint (list):Lista obiektów geometrii punktowej.
+
+            featuresLine (list):Lista obiektów geometrii liniowej.
+
+            featuresPoly (list):Lista obiektów geometrii poligonowej.
+
+            bledne (list): Lista błędnych adresów,
+            które nie zostały zgeokodowane.
+
+            stop (bool): Flaga wskazująca, czy proces
+            geokodowania został zatrzymany.
         """
         warstwy = [self.warstwaPoint, self.warstwaLine, self.warstwaPoly]
         self.task = None
@@ -682,24 +739,24 @@ class GeokodowanieAdresow:
         self.warstwaPoint.dataProvider().addFeatures(featuresPoint)
         self.warstwaLine.dataProvider().addFeatures(featuresLine)
         self.warstwaPoly.dataProvider().addFeatures(featuresPoly)
-        
+
         for warstwa in warstwy:
             warstwa.updateExtents()
             if warstwa.featureCount() > 0:
                 self.project.addMapLayer(warstwa)
-        
+
         iloscZgeokodowanych = (
-            len(featuresLine) 
-            + len(featuresPoint) 
+            len(featuresLine)
+            + len(featuresPoint)
             + len(featuresPoly)
         )
         iloscRekordow = len(self.rekordy)
-        
+
         self.notify_tools.pushLogInfo(
-            f"Geokodowanie zakończone. Przetworzono: {iloscRekordow} rekordów. "
+            f"Geokodowanie zakończone. Przetworzono: {iloscRekordow} rekordów."
             f"Zgeokodowano: {iloscZgeokodowanych}."
         )
-        
+
         # Wyświetlenie komunikatu, jeśli proces geokodowania został zatrzymany
         if stop:
             msg = (
@@ -708,8 +765,9 @@ class GeokodowanieAdresow:
                 " Błędnie zgeokodowane adresy zostały zapisane w "
                 f"pliku {self.outputPlik}."
             )
-            self.notify_tools.pushMessage(msg)        
-        # Wyświetlenie komunikatu, jeśli są błędne adresy lub żaden adres nie został zgeokodowany
+            self.notify_tools.pushMessage(msg)
+        # Wyświetlenie komunikatu, jeśli są błędne adresy lub
+        # żaden adres nie został zgeokodowany
         elif bledne or iloscZgeokodowanych == 0:
             bledne.insert(
                 0, "Miejscowość,Ulica,Numer Porządkowy,Kod Pocztowy \n"
@@ -721,8 +779,9 @@ class GeokodowanieAdresow:
                 f"Pozostałe zostały zapisane w pliku {self.outputPlik}."
             )
             self.notify_tools.pushMessage(msg)
-        
-        # Wyświetlenie komunikatu, jeśli liczba zgeokodowanych adresów jest większa niż liczba rekordów
+
+        # Wyświetlenie komunikatu, jeśli liczba zgeokodowanych
+        # adresów jest większa niż liczba rekordów
         elif iloscZgeokodowanych > iloscRekordow:
             msg = (
                 "Wynik geokodowania: "
@@ -731,23 +790,24 @@ class GeokodowanieAdresow:
                 "kilka wartości."
             )
             self.notify_tools.pushSuccess(msg)
-        
-        # Wyświetlenie komunikatu, jeśli wszystkie adresy zostały poprawnie zgeokodowane
+
+        # Wyświetlenie komunikatu, jeśli wszystkie
+        # adresy zostały poprawnie zgeokodowane
         elif not bledne:
             msg = (
                 "Wynik geokodowania:"
                 f"Zgeokodowano wszystkie {iloscZgeokodowanych} adresów"
             )
             self.notify_tools.pushSuccess(msg)
-      
+
     def checkInternetConnection(self):
         """
         Sprawdza, czy jest dostęp do internetu.
-        
+
         Sprawdza, czy jest dostęp do internetu, próbując połączyć się z
         serwerem GUGIK. Jeśli jest możliwe, zwraca True, w przeciwnym
         razie zwraca False.
-        
+
         :return: True, jeśli jest dostęp do internetu, False w przeciwnym
         razie.
         """
@@ -755,7 +815,7 @@ class GeokodowanieAdresow:
             request = QNetworkRequest(QUrl(GUGIK))
 
             request.setHeader(
-                self.network_toolkit.getUAHeader(), 
+                self.network_toolkit.getUAHeader(),
                 f"QGIS-Plugin-{PLUGIN_NAME}"
             )
 
@@ -767,7 +827,7 @@ class GeokodowanieAdresow:
             timer.timeout.connect(loop.quit)
             timer.start(5000)
             loop.exec()
-            
+
             if not timer.isActive():
                 reply.abort()
                 msg = "Nie otrzymano na czas odpowiedzi z GUGIK - Timeout."
@@ -778,21 +838,26 @@ class GeokodowanieAdresow:
             timer.stop()
 
             if reply.error() == self.network_toolkit.getNetworkNoError():
-                status = reply.attribute(self.network_toolkit.getHttpStatusAttr())
+                status = reply.attribute(
+                    self.network_toolkit.getHttpStatusAttr()
+                )
                 if status in (200, 301, 302):
                     return True
                 msg = f"Nie połączono się z serwisem. Kod błędu: {status}"
                 self.notify_tools.pushWarning(msg)
                 self.notify_tools.pushLogWarning(msg)
             else:
-                msg = f"Problem z połączeniem do serwera GUGIK. Błąd: {reply.errorString()}"
+                msg = (
+                    "Problem z połączeniem do serwera GUGIK. Błąd: "
+                    f"{reply.errorString()}"
+                )
                 self.notify_tools.pushCritical(msg)
-                self.notify_tools.pushLogCritical(msg) 
+                self.notify_tools.pushLogCritical(msg)
 
             return False
-        
+
         except Exception as e:
             msg = f"Nieznany problem z połączeniem: {str(e)}"
             self.notify_tools.pushCritical(msg)
-            self.notify_tools.pushLogCritical(msg) 
+            self.notify_tools.pushLogCritical(msg)
             return False
