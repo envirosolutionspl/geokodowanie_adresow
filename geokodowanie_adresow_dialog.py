@@ -36,15 +36,25 @@ from .utils import ThemeUtils, NotifyTools
 
 PLUGIN_DIR = os.path.dirname(__file__)
 
-FORM_CLASS, _ = uic.loadUiType(os.path.join(PLUGIN_DIR, 'ui', 'geokodowanie_adresow_dialog_base.ui'))
+FORM_CLASS, _ = uic.loadUiType(
+    os.path.join(
+        PLUGIN_DIR,
+        'ui',
+        'geokodowanie_adresow_dialog_base.ui'
+    )
+)
 QDir.addSearchPath('geokodowanieimg', os.path.join(PLUGIN_DIR, 'images'))
 
 
 class DockHeader(QtWidgets.QDialog):
-    """Kontener nagłówka wtyczki, używany jako pasek tytułu panelu dokowanego."""
+    """
+    Kontener nagłówka wtyczki, używany jako
+    pasek tytułu panelu dokowanego.
+    """
 
     def __init__(self):
         super().__init__(None, Qt.WindowType.Widget)
+
 
 class GeokodowanieAdresowDialog(QtWidgets.QDialog, FORM_CLASS):
     closeRequested = pyqtSignal()
@@ -64,7 +74,12 @@ class GeokodowanieAdresowDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.qfwInputFile.fileChanged.connect(self.updateStatus)
         self.qfwOutputFile.fileChanged.connect(self.updateStatus)
-        for cbx in (self.cbxMiejscowosc, self.cbxUlica, self.cbxNumer, self.cbxKod):
+        for cbx in (
+            self.cbxMiejscowosc,
+            self.cbxUlica,
+            self.cbxNumer,
+            self.cbxKod
+        ):
             cbx.currentTextChanged.connect(self.updateStatus)
 
         self.updateStatus()
@@ -82,26 +97,47 @@ class GeokodowanieAdresowDialog(QtWidgets.QDialog, FORM_CLASS):
             ThemeUtils.repolishAll(self.header_container)
         color = FOOTER_LINK_COLORS[theme]
         for lbl in (self.lbl_email_2, self.lbl_szkolenia_2):
-            lbl.setText(re.sub(r'color:\s*#[0-9a-fA-F]{3,8}', 'color:%s' % color, lbl.text()))
+            lbl.setText(
+                re.sub(
+                    r'color:\s*#[0-9a-fA-F]{3,8}',
+                    'color:%s' % color,
+                    lbl.text()
+                )
+            )
         for name, filename in THEME_ICONS.items():
             getattr(self, name).setIcon(
-                ThemeUtils.themedIcon(os.path.join(PLUGIN_DIR, 'images', theme, filename))
+                ThemeUtils.themedIcon(
+                    os.path.join(
+                        PLUGIN_DIR,
+                        'images',
+                        theme,
+                        filename
+                    )
+                )
             )
         self._setFooterLogo()
 
     def _setFooterLogo(self, height=30):
         if self._theme is not None:
-            ThemeUtils.setLogo(self.label_6, FOOTER_LOGOS[self._theme], height)
+            ThemeUtils.setLogo(
+                self.label_6,
+                FOOTER_LOGOS[self._theme],
+                height
+            )
 
     def showEvent(self, event):
         self._applyTheme()
         super().showEvent(event)
-        # dopiero po pokazaniu znana jest skala ekranu, inaczej logo jest rozpikselowane
+        # dopiero po pokazaniu znana jest skala ekranu,
+        # inaczej logo jest rozpikselowane
         self._setFooterLogo()
 
     def changeEvent(self, event):
-        # changeEvent przychodzi juz w trakcie setupUi, wtedy _theme jeszcze nie istnieje
-        if (event.type() in (QEvent.Type.PaletteChange, QEvent.Type.StyleChange)
+        # changeEvent przychodzi juz w trakcie setupUi,
+        # wtedy _theme jeszcze nie istnieje
+        if (event.type() in (
+                QEvent.Type.PaletteChange,
+                QEvent.Type.StyleChange)
                 and getattr(self, '_theme', None) is not None):
             self._applyTheme()
         super().changeEvent(event)
@@ -134,7 +170,7 @@ class GeokodowanieAdresowDialog(QtWidgets.QDialog, FORM_CLASS):
 
         self.setStatus(msg, state)
         self.btnGeokoduj.setEnabled(state == "ok")
-    
+
     def _openHelp(self):
         url = self._readHomepage() or HOME_LINK
         QDesktopServices.openUrl(QUrl(url))
@@ -160,11 +196,21 @@ class GeokodowanieAdresowDialog(QtWidgets.QDialog, FORM_CLASS):
     def _readHomepage():
         parser = configparser.ConfigParser(interpolation=None)
         try:
-            parser.read(os.path.join(PLUGIN_DIR, 'metadata.txt'), encoding='utf-8')
+            parser.read(
+                os.path.join(
+                    PLUGIN_DIR, 'metadata.txt'
+                    ),
+                encoding='utf-8'
+            )
             return parser.get('general', 'homepage', fallback='')
         except UnicodeDecodeError as e:
-            NotifyTools.pushLogWarning(f"Nie można odczytać metadata.txt - złe kodowanie (UnicodeDecodeError): {e}")
+            NotifyTools.pushLogWarning(
+                "Nie można odczytać metadata.txt - złe kodowanie "
+                f"(UnicodeDecodeError): {e}"
+            )
             return ''
         except configparser.Error as e:
-            NotifyTools.pushLogWarning(f"Błędny format metadata.txt ({type(e).__name__}): {e}")
+            NotifyTools.pushLogWarning(
+                f"Błędny format metadata.txt ({type(e).__name__}): {e}"
+            )
             return ''
