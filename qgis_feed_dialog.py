@@ -10,7 +10,8 @@ from .utils import ThemeUtils
 
 PLUGIN_DIR = os.path.dirname(__file__)
 
-# Prefiks "geokodowanieimg:" używany w url(...) arkusza stylów w ui/qgis_feed.ui (strzałka listy).
+# Prefiks "geokodowanieimg:" używany w url(...) arkusza
+# stylów w ui/qgis_feed.ui (strzałka listy).
 QDir.addSearchPath('geokodowanieimg', os.path.join(PLUGIN_DIR, 'images'))
 
 
@@ -37,7 +38,10 @@ class QgisFeedDialog(QDialog):
 
     # ------------------------------- Motyw -----------------------------------
     def _applyTheme(self, force=False):
-        """Ustawia właściwość "theme" – kolory są zdefiniowane w arkuszu stylów ui/qgis_feed.ui."""
+        """
+        Ustawia właściwość "theme" – kolory są
+        zdefiniowane w arkuszu stylów ui/qgis_feed.ui.
+        """
         theme = 'dark' if ThemeUtils.isDarkTheme() else 'light'
         if theme == self._theme and not force:
             return
@@ -47,19 +51,31 @@ class QgisFeedDialog(QDialog):
         self._setLogo()
 
     def _setLogo(self, height=30):
-        """Logo w stopce: zielone na jasnym tle, białe na ciemnym (FOOTER_LOGOS w constants)."""
+        """
+        Logo w stopce: zielone na jasnym tle,
+        białe na ciemnym (FOOTER_LOGOS w constants).
+        """
         if self._theme is not None:
-            ThemeUtils.setLogo(self.lbl_logo, FOOTER_LOGOS[self._theme], height)
+            ThemeUtils.setLogo(
+                self.lbl_logo,
+                FOOTER_LOGOS[self._theme],
+                height
+            )
 
     def showEvent(self, event):
         self._applyTheme()
         super().showEvent(event)
-        # dopiero po pokazaniu znana jest skala ekranu – inaczej logo jest rozpikselowane
+        # dopiero po pokazaniu znana jest skala ekranu –
+        # inaczej logo jest rozpikselowane
         self._setLogo()
 
     def changeEvent(self, event):
-        # changeEvent przychodzi już w trakcie loadUi – wtedy _theme jeszcze nie istnieje
-        if (event.type() in (QEvent.Type.PaletteChange, QEvent.Type.StyleChange)
+        # changeEvent przychodzi już w trakcie loadUi –
+        # wtedy _theme jeszcze nie istnieje
+        if (event.type() in (
+                    QEvent.Type.PaletteChange,
+                    QEvent.Type.StyleChange
+                )
                 and getattr(self, '_theme', None) is not None):
             self._applyTheme()
         super().changeEvent(event)

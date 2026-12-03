@@ -2,17 +2,18 @@ FEED_URL = 'https://qgisfeed.envirosolutions.pl/'
 INDUSTRIES_URL = 'https://qgisfeed.envirosolutions.pl/api/v1/industries/'
 INDUSTRIES_TIMEOUT_MS = 3000
 
-# Klucze QgsSettings wspólne dla wszystkich wtyczek EnviroSolutions w profilu QGIS
+# Klucze QgsSettings wspólne dla wszystkich
+# wtyczek EnviroSolutions w profilu QGIS
 FEED_KEY_USER_ID = 'anonymous_user_id'
 FEED_KEY_INDUSTRY = 'selected_industry'
 FEED_APP_PROPERTY_DIALOG_HANDLED = 'envirosolutions_industry_dialog_handled'
 
 REP = {
-    "al.": "aleje", 
-    "Al.": "Aleje", 
-    "Pl.": "Plac", 
-    "pl.": "plac", 
-    "ul.": "", 
+    "al.": "aleje",
+    "Al.": "Aleje",
+    "Pl.": "Plac",
+    "pl.": "plac",
+    "ul.": "",
     "Ul.": ""
 }
 
@@ -28,7 +29,8 @@ QT_VER = {
     6: "6."
 }
 
-HOME_LINK = "https://envirosolutions.pl/wtyczki-qgis/geokodowanie-adresow-uug-gugik/"
+HOME_LINK = "https://envirosolutions.pl/"
+PLUGIN_PAGE = "wtyczki-qgis/geokodowanie-adresow-uug-gugik/"
 
 FOOTER_LINK_COLORS = {'light': '#556b55', 'dark': '#a9cfac'}
 

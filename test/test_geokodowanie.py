@@ -8,21 +8,22 @@ from geokodowanie_adresow.constants import CSV_URL
 from geokodowanie_adresow import PLUGIN_NAME
 from qgis.core import (
     QgsApplication,
-    QgsNetworkAccessManager,
-    QgsNetworkReplyContent
+    QgsNetworkAccessManager
 )
 from qgis.PyQt.QtCore import QUrl, QEventLoop
-from qgis.PyQt.QtNetwork import QNetworkRequest, QNetworkReply
-from unittest.mock import MagicMock, patch
+from qgis.PyQt.QtNetwork import QNetworkRequest
+from unittest.mock import MagicMock
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 NetworkTools.patchQtCompatibility()
+
 
 # --- MOCKI POMOCNICZE ---
 class MockMessageBar:
     def pushMessage(self, title, text, level=None, duration=None):
         # logowanie błędów
         print(f"[QGIS MessageBar] {title}: {text}")
+
 
 class MockIface:
     def mainWindow(self):
@@ -34,14 +35,15 @@ class MockIface:
     def messageBar(self):
         return MockMessageBar()
 
+
 class TestGeokodowanieIntegrated(unittest.TestCase):
-    
+
     @classmethod
     def setUpClass(cls):
         """Inicjalizacja QGIS"""
         cls.qgs = QgsApplication([], False)
         cls.qgs.initQgis()
-        
+
     @classmethod
     def tearDownClass(cls):
         cls.qgs.exitQgis()
@@ -55,7 +57,7 @@ class TestGeokodowanieIntegrated(unittest.TestCase):
         self.temp_output_path = os.path.join(
             current_dir, 'temp_output.txt'
         )
-        
+
         # Tworzymy instancję wtyczki
         self.plugin = GeokodowanieAdresow(self.mock_iface, is_tested=True)
 
@@ -76,27 +78,27 @@ class TestGeokodowanieIntegrated(unittest.TestCase):
 
     def downloadCsv(self):
         """
-        Pobieranie pliku przez QgsNetworkAccessManager 
+        Pobieranie pliku przez QgsNetworkAccessManager
         (zgodnie z uwagami recenzenta)
         """
         request = QNetworkRequest(QUrl(CSV_URL))
-        
+
         loop = QEventLoop()
         reply = self.network_manager.get(request)
         reply.finished.connect(loop.quit)
         loop.exec()
-        
+
         request.setHeader(
             NetworkTools.getUAHeader(), f"QGIS-Test-{PLUGIN_NAME}"
         )
-        
+
         if reply.error() != NetworkTools.getNetworkNoError():
             self.fail(f"Błąd pobierania pliku: {reply.errorString()}")
 
         content = reply.readAll()
         with open(self.temp_csv_path, 'wb') as f:
             f.write(content)
-        
+
         reply.deleteLater()
         return True
 
@@ -105,45 +107,46 @@ class TestGeokodowanieIntegrated(unittest.TestCase):
         Testuje przepływ: Pobranie -> parseCsv -> Uruchomienie workera
         """
         self.downloadCsv()
-        
+
         # Konfigurowanie wtyczki
         self.plugin.delimeter = ','
 
         self.plugin.dlg.qfwInputFile.filePath.return_value = self.temp_csv_path
-        self.plugin.dlg.qfwOutputFile.filePath.return_value = self.temp_output_path
-        
-        # Konfigurujemy odpowiedzi Mocka na pytania o wybrane indeksy 
+        self.plugin.dlg.qfwOutputFile.filePath.return_value = (
+            self.temp_output_path
+        )
+
+        # Konfigurujemy odpowiedzi Mocka na pytania o wybrane indeksy
         # w ComboBoxach.
         # Zakładamy strukturę pliku CSV: Miejscowość, Ulica, Kod, Numer
         # Przyjmijmy, że w CSV kolumny to: 0:Miasto, 1:Ulica, 2:Numer, 3:Kod
-        
-        self.plugin.dlg.cbxMiejscowosc.currentIndex.return_value = 1  
-        self.plugin.dlg.cbxUlica.currentIndex.return_value = 2        
-        self.plugin.dlg.cbxNumer.currentIndex.return_value = 4        
-        self.plugin.dlg.cbxKod.currentIndex.return_value = 3          
-        
+
+        self.plugin.dlg.cbxMiejscowosc.currentIndex.return_value = 1
+        self.plugin.dlg.cbxUlica.currentIndex.return_value = 2
+        self.plugin.dlg.cbxNumer.currentIndex.return_value = 4
+        self.plugin.dlg.cbxKod.currentIndex.return_value = 3
+
         self.plugin.dlg.cbxEncoding.currentText.return_value = 'utf-8'
         self.plugin.dlg.cbxFirstRow.isChecked.return_value = True
 
         # URUCHOMIENIE LOGIKI WTYCZKI
         result = self.plugin.parseCsv()
-        
+
         if result is False:
             self.fail(
                 "Metoda parseCsv zakończyła się błędem (zwróciła False). "
                 "Sprawdź logi MessageBar."
             )
-
         # WERYFIKACJA CZY ZADANIE ZOSTAŁO UTWORZONE
         self.plugin.taskManager.addTask.assert_called_once()
-        
+
         # Wyciągamy obiekt zadania (Geokodowanie), z addTask
         created_task = self.plugin.taskManager.addTask.call_args[0][0]
-        
+
         self.assertIsNotNone(
             created_task, "Zadanie Geokodowania nie zostało utworzone."
         )
-        
+
         print(
             "Liczba wierszy przekazanych do zadania: "
             f"{len(created_task.rekordy)}"
@@ -151,28 +154,29 @@ class TestGeokodowanieIntegrated(unittest.TestCase):
         self.assertGreater(
             len(created_task.rekordy), 0, "Lista rekordów jest pusta!"
         )
-        
+
         self.assertEqual(
             len(created_task.miejscowosci), len(created_task.rekordy)
         )
-        
+
         # URUCHOMIENIE SAMEGO ZADANIA
         worker_result = created_task.run()
-        
+
         self.assertTrue(worker_result, "Worker zwrócił False")
-        
+
         total_found = len(created_task.featuresPoint) + \
             len(created_task.featuresLine) + \
             len(created_task.featuresPoly)
-                      
+
         print(
-            f"Zgeokodowano: {total_found}/{len(created_task.rekordy)} obiektów."
+            "Zgeokodowano: "
+            f"{total_found}/{len(created_task.rekordy)} obiektów."
         )
         self.assertGreater(
-            total_found, 0, 
+            total_found, 0,
             "Geokoder nie zwrócił żadnych wyników!"
         )
-        
+
         if created_task.bledne:
             print("Błędne adresy:", created_task.bledne)
         self.assertEqual(
