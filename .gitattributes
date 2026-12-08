@@ -3,6 +3,5 @@
 .gitignore export-ignore
 SECURITY.md export-ignore
 test/ export-ignore
-.flake8 export-ignore
 .bandit export-ignore
 .secrets.baseline export-ignore

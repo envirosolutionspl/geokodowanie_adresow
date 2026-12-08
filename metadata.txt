@@ -22,8 +22,11 @@ repository=https://github.com/envirosolutionspl/geokodowanie_uug
 hasProcessingProvider=no
 # Uncomment the following line and add your changelog:
 changelog=
-  Wersja 2.1.0
-    * Zmiana działania qgisfeeda
+  Wersja 2.1.1
+    * Poprawa jakości kodu - flake8
+
+#  Wersja 2.1.0
+#  * Zmiana działania qgisfeeda
 #  Wersja 2.0.0
 #  * Zmiana ui wtyczki wraz z QGIS Feed, zdockowanie wtyczki
 #  Wersja 1.3.2

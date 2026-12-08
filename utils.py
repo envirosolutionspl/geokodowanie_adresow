@@ -45,33 +45,57 @@ class NotifyTools:
             level=Qgis.MessageLevel.Critical,
             duration=10
         )
-    
+
     @staticmethod
     def pushLogInfo(message: str) -> None:
-        QgsMessageLog.logMessage(message, tag=PLUGIN_NAME, level=Qgis.MessageLevel.Info)
+        QgsMessageLog.logMessage(
+            message,
+            tag=PLUGIN_NAME,
+            level=Qgis.MessageLevel.Info
+        )
 
     @staticmethod
     def pushLogWarning(message: str) -> None:
-        QgsMessageLog.logMessage(message, tag=PLUGIN_NAME, level=Qgis.MessageLevel.Warning)
+        QgsMessageLog.logMessage(
+            message,
+            tag=PLUGIN_NAME,
+            level=Qgis.MessageLevel.Warning
+        )
 
     @staticmethod
     def pushLogCritical(message: str) -> None:
-        QgsMessageLog.logMessage(message, tag=PLUGIN_NAME, level=Qgis.MessageLevel.Critical)
+        QgsMessageLog.logMessage(
+            message,
+            tag=PLUGIN_NAME,
+            level=Qgis.MessageLevel.Critical
+        )
 
     @staticmethod
     def pushLogSuccess(message: str) -> None:
-        QgsMessageLog.logMessage(message, tag=PLUGIN_NAME, level=Qgis.MessageLevel.Success)
+        QgsMessageLog.logMessage(
+            message,
+            tag=PLUGIN_NAME,
+            level=Qgis.MessageLevel.Success
+        )
 
 
 class MessageUtils:
 
     @staticmethod
     def pushLogInfo(message: str) -> None:
-        QgsMessageLog.logMessage(message, tag=PLUGIN_NAME, level=Qgis.MessageLevel.Info)
+        QgsMessageLog.logMessage(
+            message,
+            tag=PLUGIN_NAME,
+            level=Qgis.MessageLevel.Info
+        )
 
     @staticmethod
     def pushLogWarning(message: str) -> None:
-        QgsMessageLog.logMessage(message, tag=PLUGIN_NAME, level=Qgis.MessageLevel.Warning)
+        QgsMessageLog.logMessage(
+            message,
+            tag=PLUGIN_NAME,
+            level=Qgis.MessageLevel.Warning
+        )
 
 
 class NetworkTools:
@@ -83,11 +107,10 @@ class NetworkTools:
     @staticmethod
     def getNetworkNoError():
         return QNetworkReply.NetworkError.NoError
-    
+
     @staticmethod
     def getHttpStatusAttr():
         return QNetworkRequest.Attribute.HttpStatusCodeAttribute
-
 
     @staticmethod
     def patchQtCompatibility():
@@ -96,6 +119,7 @@ class NetworkTools:
         for cls in classes_to_patch:
             if not hasattr(cls, 'exec'):
                 cls.exec = cls.exec_
+
 
 class ThemeUtils:
     """
@@ -111,17 +135,30 @@ class ThemeUtils:
         try:
             name = (QgsApplication.themeName() or '').lower()
         except AttributeError as e:
-            NotifyTools.pushLogCritical(f"Atrybut motywu jest niedostępny (AttributeError): {e}")
+            NotifyTools.pushLogCritical(
+                f"Atrybut motywu jest niedostępny (AttributeError): {e}"
+            )
         except RuntimeError as e:
-            NotifyTools.pushLogCritical(f"Aplikacja QGIS nie jest w pełni zainicjalizowana (RuntimeError): {e}")
+            NotifyTools.pushLogCritical(
+                "Aplikacja QGIS nie jest w pełni zainicjalizowana "
+                f"(RuntimeError): {e}"
+            )
         except TypeError as e:
-            NotifyTools.pushLogCritical(f"Nieoczekiwany typ danych przy pobieraniu motywu (TypeError): {e}")
+            NotifyTools.pushLogCritical(
+                "Nieoczekiwany typ danych przy pobieraniu motywu "
+                f"(TypeError): {e}"
+            )
         except Exception as e:
             NotifyTools.pushLogCritical(f"Nieoczekiwany błąd: {e}")
 
         if 'night' in name or 'dark' in name:
             return True
-        return QgsApplication.palette().color(QPalette.ColorRole.Window).lightness() < 128
+        return (
+            QgsApplication
+            .palette()
+            .color(QPalette.ColorRole.Window)
+            .lightness() < 128
+            )
 
     @staticmethod
     def repolishAll(window):
@@ -148,7 +185,10 @@ class ThemeUtils:
         if pix.isNull():
             return
         dpr = label.devicePixelRatioF()
-        pix = pix.scaledToHeight(int(height * dpr), Qt.TransformationMode.SmoothTransformation)
+        pix = pix.scaledToHeight(
+            int(height * dpr),
+            Qt.TransformationMode.SmoothTransformation
+        )
         pix.setDevicePixelRatio(dpr)
         label.setScaledContents(False)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
